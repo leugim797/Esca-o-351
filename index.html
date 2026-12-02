@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escaño 351</title>
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<!-- Inicio (tanda B: hemiciclo svg y retoques) -->
+<main class="pantalla" id="inicio">
+  <h1 class="rotulo">Escaño 351</h1>
+  <p class="entrada">En el Congreso hay 350 diputados. Si fueras el 351, ¿qué votarías?</p>
+  <p id="textoIntroduccion">Vas a ver 22 medidas que se votaron de verdad en el Pleno, en la XIV y la XV legislatura. Al final verás cuánto
+    coinciden tus votos con lo que votó cada partido.</p>
+  <div class="aviso aviso-inicio"><b aria-hidden="true">i</b><p>Es orientativo: 22 votaciones no resumen lo que defiende
+    un partido. Tus respuestas no se guardan ni se envían; se borran al cerrar la pestaña.</p></div>
+  <div class="acciones"><button class="boton primario" id="botonEmpezar" disabled>Cargando…</button></div>
+  <p class="secundario fuente">Datos: Congreso de los Diputados, actualizados el <span class="fechaDatos">…</span>.</p>
+</main>
+
+<!-- Error de carga de preguntas.json -->
+<main class="pantalla" id="error" hidden>
+  <h1 class="rotulo">Escaño 351</h1>
+  <div class="aviso aviso-inicio" role="alert"><b aria-hidden="true">!</b><p><strong>No se han podido cargar las preguntas.</strong>
+    Comprueba la conexión a internet y vuelve a intentarlo.</p></div>
+  <div class="acciones"><button class="boton primario" id="botonReintentar">Volver a intentarlo</button></div>
+</main>
+
+<!-- Pregunta: una por pantalla -->
+<main class="pantalla" id="pregunta" hidden>
+  <header>
+    <div class="cabecera"><button class="atras" id="botonAtras">‹ Atrás</button><span class="tema" id="temaPregunta"></span>
+      <span class="num"><b id="numeroPregunta"></b> de <span id="totalPreguntas"></span></span></div>
+    <div class="progreso" id="barraProgreso" role="progressbar" aria-label="Progreso del test" aria-valuemin="0"><span></span></div>
+  </header>
+  <h1 class="enunciado" id="enunciadoPregunta" tabindex="-1"></h1>
+  <div class="ayudas">
+    <button id="botonQueSeVotaba" data-texto="¿Qué se votaba?" aria-expanded="false" aria-controls="panelAyuda">¿Qué se votaba?</button>
+    <button id="botonExplicamelo" data-texto="Explícamelo" aria-expanded="false" aria-controls="panelAyuda">Explícamelo</button>
+  </div>
+  <div class="panel" id="panelAyuda" hidden></div>
+  <div class="abajo">
+    <div class="importancia"><span id="rotuloImportancia">¿Cuánto te importa?</span>
+      <div class="segmentos" role="group" aria-labelledby="rotuloImportancia">
+        <button data-importancia="poco" aria-pressed="false">Poco</button>
+        <button data-importancia="normal" aria-pressed="true">Normal</button>
+        <button data-importancia="mucho" aria-pressed="false">Mucho</button>
+      </div></div>
+    <div class="respuestas" id="respuestas">
+      <button data-voto="a favor" aria-pressed="false">✓ A favor</button>
+      <button data-voto="en contra" aria-pressed="false">✗ En contra</button>
+      <button data-voto="abstención" aria-pressed="false">— Me abstendría</button>
+      <button data-voto="saltar" class="saltar" aria-pressed="false">Saltar</button>
+    </div>
+  </div>
+</main>
+
+<!-- Resultado (marcador: se completa en la tanda B) -->
+<main class="pantalla" id="resultado" hidden>
+  <h1 class="cabeza" id="tituloResultado" tabindex="-1">Tu resultado</h1>
+  <p id="resumenResultado"></p>
+  <div class="acciones">
+    <button class="boton primario" id="botonVolverPreguntas">Volver a las preguntas</button>
+    <button class="boton secundario-b" id="botonRepetir">Repetir el test</button>
+  </div>
+  <p class="secundario fuente">Fuente: datos abiertos de votaciones del Congreso de los Diputados (congreso.es).
+    Datos actualizados el <span class="fechaDatos">…</span>.</p>
+</main>
+
+<script src="calculo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
