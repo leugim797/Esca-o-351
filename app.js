@@ -96,12 +96,69 @@
     return posicion === -1 ? 0 : posicion;
   }
 
-  function mostrarResultado() {
-    const respondidas = respuestas.filter(function (respuesta) { return respuesta && respuesta.voto !== 'saltar'; }).length;
-    document.getElementById('resumenResultado').textContent =
-      'Has respondido ' + respondidas + ' de ' + datos.preguntas.length + ' preguntas.';
+  // Respuestas con voto (las saltadas no cuentan)
+  function contarRespondidas() {
+    return respuestas.filter(function (respuesta) { return respuesta && respuesta.voto !== 'saltar'; }).length;
+  }
+
+  function crearElemento(etiqueta, clase, texto) {
+    const elemento = document.createElement(etiqueta);
+    if (clase) elemento.className = clase;
+    if (texto !== undefined) elemento.textContent = texto;
+    return elemento;
+  }
+
+  // Ranking: los empatados (mismo %) comparten puesto; los partidos sin % van al final sin puesto
+  function pintarRanking() {
+    const lista = document.getElementById('rankingPartidos');
+    lista.textContent = '';
+    let puesto = 0;
+    let porcentajeAnterior = null;
+    Calculo.calcularResultados(datos.preguntas, respuestas).forEach(function (resultado, posicion) {
+      const fila = document.createElement('li');
+      const nombre = crearElemento('span', 'nombre', resultado.partido);
+      if (resultado.empatado) nombre.appendChild(crearElemento('span', 'etiqueta', '= empate'));
+      if (resultado.porcentaje !== null && resultado.porcentaje !== porcentajeAnterior) puesto = posicion + 1;
+      porcentajeAnterior = resultado.porcentaje;
+      const barra = document.createElement('i');
+      barra.style.setProperty('--p', (resultado.porcentaje || 0) + '%');
+      barra.setAttribute('aria-hidden', 'true');
+      let detalle;
+      if (resultado.comparadas === 0) detalle = crearElemento('small', 'pocas', '⚠ Sin preguntas comparadas');
+      else if (resultado.pocasComparables) {
+        detalle = crearElemento('small', 'pocas', '⚠ Solo ' + resultado.comparadas + ' pregunta' +
+          (resultado.comparadas === 1 ? '' : 's') + ' comparada' + (resultado.comparadas === 1 ? '' : 's'));
+      } else detalle = crearElemento('small', '', resultado.comparadas + ' preguntas comparadas');
+      fila.append(
+        crearElemento('span', 'pos', resultado.porcentaje === null ? '–' : puesto + '.º'),
+        nombre,
+        crearElemento('span', 'pc', resultado.porcentaje === null ? '' : resultado.porcentaje + ' %'),
+        barra, detalle);
+      lista.appendChild(fila);
+    });
+  }
+
+  function mostrarRanking() {
+    const respondidas = contarRespondidas();
+    const saltadas = datos.preguntas.length - respondidas;
+    document.getElementById('resumenResultado').textContent = '';
+    const resumen = document.getElementById('resumenResultado');
+    resumen.append(crearElemento('strong', '', 'Orientativo. '),
+      'Compara tus ' + respondidas + ' respuestas (saltaste ' + saltadas + ') con lo que votó cada partido en esas ' +
+      datos.preguntas.length + ' votaciones, no con todo su programa.');
+    pintarRanking();
     mostrarPantalla('resultado');
     document.getElementById('tituloResultado').focus();
+  }
+
+  // Con menos de 5 respuestas se avisa primero; el usuario decide si ve el resultado igualmente
+  function mostrarResultado() {
+    const respondidas = contarRespondidas();
+    if (respondidas >= 5) { mostrarRanking(); return; }
+    document.getElementById('respondidasFiable').textContent = respondidas;
+    document.getElementById('totalFiable').textContent = datos.preguntas.length;
+    mostrarPantalla('fiable');
+    document.getElementById('tituloFiable').focus();
   }
 
   function cerrarAyuda() {
@@ -187,10 +244,13 @@
   botonesRespuesta.forEach(function (boton) {
     boton.addEventListener('click', function () { responder(boton.dataset.voto); });
   });
-  document.getElementById('botonVolverPreguntas').addEventListener('click', function () {
+  function volverALasPreguntas() {
     if (datos.preguntas.length > 0) mostrarPregunta(datos.preguntas.length - 1);
     else mostrarPantalla('inicio');
-  });
+  }
+  document.getElementById('botonVolverPreguntas').addEventListener('click', volverALasPreguntas);
+  document.getElementById('botonVolverPreguntasFiable').addEventListener('click', volverALasPreguntas);
+  document.getElementById('botonVerIgualmente').addEventListener('click', mostrarRanking);
   document.getElementById('botonRepetir').addEventListener('click', function () {
     respuestas = normalizarRespuestas(null);
     guardarRespuestas();

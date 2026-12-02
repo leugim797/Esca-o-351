@@ -8,8 +8,16 @@
 </head>
 <body>
 
-<!-- Inicio (tanda B: hemiciclo svg y retoques) -->
+<!-- Inicio -->
 <main class="pantalla" id="inicio">
+  <!-- Hemiciclo: 350 puntos (arcos punteados) y, en el centro, el escaño 351 -->
+  <svg class="hemiciclo" viewBox="0 0 320 172" role="img" aria-label="Los 350 escaños del Congreso y, en el centro, uno más: el tuyo">
+    <path pathLength="46" d="M70 160A90 90 0 0 1 250 160"/><path pathLength="54" d="M55 160A105 105 0 0 1 265 160"/>
+    <path pathLength="62" d="M40 160A120 120 0 0 1 280 160"/><path pathLength="70" d="M25 160A135 135 0 0 1 295 160"/>
+    <path pathLength="74" d="M10 160A150 150 0 0 1 310 160"/><path pathLength="38" d="M85 160A75 75 0 0 1 235 160"/>
+    <circle cx="160" cy="150" r="12" fill="none" stroke="var(--accion)" stroke-width="2"/><circle cx="160" cy="150" r="7" fill="var(--accion)"/>
+  </svg>
+  <p class="secundario centrado">350 escaños y, en el centro, el tuyo.</p>
   <h1 class="rotulo">Escaño 351</h1>
   <p class="entrada">En el Congreso hay 350 diputados. Si fueras el 351, ¿qué votarías?</p>
   <p id="textoIntroduccion">Vas a ver 22 medidas que se votaron de verdad en el Pleno, en la XIV y la XV legislatura. Al final verás cuánto
@@ -57,10 +65,23 @@
   </div>
 </main>
 
-<!-- Resultado (marcador: se completa en la tanda B) -->
+<!-- Poco fiable: menos de 5 respuestas; avisa, no bloquea -->
+<main class="pantalla" id="fiable" hidden>
+  <h1 class="cabeza" id="tituloFiable" tabindex="-1">Tu resultado</h1>
+  <div class="aviso" role="alert"><b aria-hidden="true">!</b><p><strong>Has respondido <span id="respondidasFiable"></span> de
+    <span id="totalFiable"></span> preguntas.</strong> Con menos de 5 respuestas el resultado no es fiable: vuelve y responde alguna más.</p></div>
+  <div class="acciones">
+    <button class="boton primario" id="botonVolverPreguntasFiable">Volver a las preguntas</button>
+    <button class="boton secundario-b" id="botonVerIgualmente">Ver el resultado igualmente</button>
+  </div>
+</main>
+
+<!-- Resultado: ranking de partidos (se rellena desde app.js) -->
 <main class="pantalla" id="resultado" hidden>
   <h1 class="cabeza" id="tituloResultado" tabindex="-1">Tu resultado</h1>
-  <p id="resumenResultado"></p>
+  <div class="aviso"><b aria-hidden="true">i</b><p id="resumenResultado"></p></div>
+  <ol class="ranking num" id="rankingPartidos"></ol>
+  <p class="secundario nota">Con el mismo porcentaje, los partidos empatados comparten puesto y se listan por orden alfabético.</p>
   <div class="acciones">
     <button class="boton primario" id="botonVolverPreguntas">Volver a las preguntas</button>
     <button class="boton secundario-b" id="botonRepetir">Repetir el test</button>

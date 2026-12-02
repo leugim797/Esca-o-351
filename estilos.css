@@ -80,8 +80,26 @@ h1, h2 { line-height: 1.25; }
 .respuestas .saltar { border: 1px dashed var(--borde-campo); font-weight: 400; color: var(--texto-secundario); }
 .respuestas .saltar[aria-pressed="true"] { border: 1px solid var(--accion); color: var(--sobre-accion); }
 
-/* Resultado (marcador) */
+/* Inicio: hemiciclo */
+.hemiciclo { width: 100%; max-width: 360px; margin: var(--e-4) auto var(--e-2); display: block; }
+.hemiciclo path { fill: none; stroke: var(--neutro-500); stroke-width: 4.6; stroke-linecap: round; stroke-dasharray: 0 1; }
+.centrado { text-align: center; }
+
+/* Resultado: ranking con barra, etiqueta de empate y aviso de pocas preguntas */
 .cabeza { margin: var(--e-4) 0 var(--e-3); font-size: var(--t-titulo); }
+.ranking { list-style: none; padding: 0; margin-top: var(--e-4); }
+.ranking li { display: grid; grid-template-columns: 36px 1fr auto; column-gap: var(--e-2); row-gap: var(--e-1);
+  padding: var(--e-2) 0; border-bottom: 1px solid var(--borde); }
+.ranking .pos { grid-row: span 3; font-weight: 600; color: var(--texto-secundario); }
+.ranking .nombre { font-weight: 600; font-size: var(--t-boton); }
+.ranking .pc { font-weight: 700; font-size: var(--t-boton); }
+.ranking i { grid-column: 2 / 4; height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--accion) var(--p),
+  var(--neutro-100) var(--p)); }
+.ranking small { grid-column: 2 / 4; font-size: var(--t-pequeno); color: var(--texto-secundario); }
+.ranking small.pocas { color: var(--texto); font-weight: 600; }
+.etiqueta { margin-left: var(--e-2); padding: 0 var(--e-2); border: 1px solid var(--borde-campo); border-radius: var(--radio-pildora);
+  font-size: var(--t-pequeno); font-weight: 400; white-space: nowrap; }
+.nota { margin-top: var(--e-4); }
 
 @media (min-width: 700px) {
   .pantalla { padding: var(--e-5) var(--e-6) var(--e-6); min-height: 0; margin: var(--e-6) auto;
