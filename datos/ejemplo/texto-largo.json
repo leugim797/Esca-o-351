@@ -1,0 +1,165 @@
+{
+ "ejemplo": {
+  "descripcion": "Solo la pregunta de más texto (\"Lenguas\") para probar que cabe sin scroll; una respuesta.",
+  "respuestas": [
+   {
+    "voto": "a favor",
+    "importancia": "normal"
+   }
+  ],
+  "esperado": {
+   "partidos": {
+    "PSOE": {
+     "porcentaje": 0,
+     "comparadas": 1
+    },
+    "PP": {
+     "porcentaje": 50,
+     "comparadas": 1
+    },
+    "Vox": {
+     "porcentaje": 100,
+     "comparadas": 1
+    },
+    "Sumar": {
+     "porcentaje": 0,
+     "comparadas": 1
+    },
+    "ERC": {
+     "porcentaje": 0,
+     "comparadas": 1
+    },
+    "Junts": {
+     "porcentaje": 0,
+     "comparadas": 1
+    },
+    "EH Bildu": {
+     "porcentaje": 0,
+     "comparadas": 1
+    },
+    "PNV": {
+     "porcentaje": 0,
+     "comparadas": 1
+    },
+    "Podemos": {
+     "porcentaje": 0,
+     "comparadas": 1
+    },
+    "BNG": {
+     "porcentaje": 0,
+     "comparadas": 1
+    },
+    "Coalición Canaria": {
+     "porcentaje": 0,
+     "comparadas": 1
+    },
+    "Més": {
+     "porcentaje": 0,
+     "comparadas": 1
+    },
+    "UPN": {
+     "porcentaje": 50,
+     "comparadas": 1
+    }
+   },
+   "empatados": [
+    "BNG",
+    "Coalición Canaria",
+    "EH Bildu",
+    "ERC",
+    "Junts",
+    "Més",
+    "PNV",
+    "PP",
+    "PSOE",
+    "Podemos",
+    "Sumar",
+    "UPN"
+   ],
+   "pocasComparables": [
+    "BNG",
+    "Coalición Canaria",
+    "EH Bildu",
+    "ERC",
+    "Junts",
+    "Més",
+    "PNV",
+    "PP",
+    "PSOE",
+    "Podemos",
+    "Sumar",
+    "UPN",
+    "Vox"
+   ]
+  }
+ },
+ "preguntas": [
+  {
+   "legislatura": "XV",
+   "sesion": 80,
+   "votacion": 3,
+   "tema": "Lenguas",
+   "titulo": "Tarjeta sanitaria e historia clínica en español",
+   "enunciado": "Que las historias clínicas estén siempre en español, aunque también estén en otra lengua cooficial, y que la tarjeta sanitaria valga en toda España.",
+   "explicacion": "26 de noviembre de 2024 (XV legislatura). Votar a favor era empezar a tramitar esta propuesta de ley. Daba derecho a pacientes y profesionales a disponer de la historia clínica en español, aunque también estuviera en otra lengua cooficial, y pedía garantizar que la tarjeta sanitaria y las historias clínicas funcionen en todo el sistema.",
+   "explicame": "Si caes enfermo de viaje en otra comunidad, la propuesta quería que tu tarjeta sanitaria valiera allí y que los médicos pudieran consultar tu historia clínica. También daba derecho a tenerla en español, aunque esté en otra lengua cooficial. Aprobarla solo iniciaba su tramitación. Quienes votaron a favor argumentaron que las tarjetas y los historiales no son compatibles entre comunidades y eso perjudica la atención. Quienes votaron en contra argumentaron que ya existe un sistema común, que la propuesta es redundante e invade competencias autonómicas, y que no respeta los derechos lingüísticos de los pacientes.",
+   "fecha": "2024-11-26",
+   "enlace": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion080/20241126/Votacion003/VOT_20241126173406.pdf",
+   "invertir": false,
+   "votos": {
+    "PSOE": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "PP": {
+     "voto": "abstención",
+     "dividido": false
+    },
+    "Vox": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Sumar": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "ERC": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "Junts": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "EH Bildu": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "PNV": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "Podemos": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "BNG": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "Coalición Canaria": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "Més": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "UPN": {
+     "voto": "abstención",
+     "dividido": false
+    }
+   }
+  }
+ ]
+}

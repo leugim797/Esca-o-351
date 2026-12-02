@@ -1,0 +1,12 @@
+{
+ "ejemplo": {
+  "descripcion": "Sin preguntas: la app debe mostrar el estado de error o vacío, no un test.",
+  "respuestas": [],
+  "esperado": {
+   "partidos": {},
+   "empatados": [],
+   "pocasComparables": []
+  }
+ },
+ "preguntas": []
+}

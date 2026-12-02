@@ -1,0 +1,445 @@
+{
+ "ejemplo": {
+  "descripcion": "Cinco preguntas donde votó dividido Sumar (3), Vox (4), PP (5) y PSOE (18); el cálculo usa el voto mayoritario.",
+  "respuestas": [
+   {
+    "voto": "a favor",
+    "importancia": "normal"
+   },
+   {
+    "voto": "en contra",
+    "importancia": "mucho"
+   },
+   {
+    "voto": "abstención",
+    "importancia": "poco"
+   },
+   {
+    "voto": "a favor",
+    "importancia": "mucho"
+   },
+   {
+    "voto": "en contra",
+    "importancia": "normal"
+   }
+  ],
+  "esperado": {
+   "partidos": {
+    "PSOE": {
+     "porcentaje": 23,
+     "comparadas": 5
+    },
+    "PP": {
+     "porcentaje": 50,
+     "comparadas": 5
+    },
+    "Vox": {
+     "porcentaje": 77,
+     "comparadas": 5
+    },
+    "Sumar": {
+     "porcentaje": 57,
+     "comparadas": 3
+    },
+    "ERC": {
+     "porcentaje": 41,
+     "comparadas": 5
+    },
+    "Junts": {
+     "porcentaje": 32,
+     "comparadas": 5
+    },
+    "EH Bildu": {
+     "porcentaje": 32,
+     "comparadas": 5
+    },
+    "PNV": {
+     "porcentaje": 32,
+     "comparadas": 5
+    },
+    "Podemos": {
+     "porcentaje": 29,
+     "comparadas": 3
+    },
+    "BNG": {
+     "porcentaje": 56,
+     "comparadas": 4
+    },
+    "Coalición Canaria": {
+     "porcentaje": 50,
+     "comparadas": 5
+    },
+    "Més": {
+     "porcentaje": 29,
+     "comparadas": 3
+    },
+    "UPN": {
+     "porcentaje": 29,
+     "comparadas": 3
+    }
+   },
+   "empatados": [
+    "Coalición Canaria",
+    "EH Bildu",
+    "Junts",
+    "Més",
+    "PNV",
+    "PP",
+    "Podemos",
+    "UPN"
+   ],
+   "pocasComparables": [
+    "BNG",
+    "Coalición Canaria",
+    "EH Bildu",
+    "ERC",
+    "Junts",
+    "Més",
+    "PNV",
+    "PP",
+    "PSOE",
+    "Podemos",
+    "Sumar",
+    "UPN",
+    "Vox"
+   ]
+  }
+ },
+ "preguntas": [
+  {
+   "legislatura": "XV",
+   "sesion": 174,
+   "votacion": 15,
+   "tema": "Economía e impuestos",
+   "titulo": "Eximir de IVA a autónomos que facturen menos de 85.000 euros",
+   "enunciado": "Permitir que los autónomos que facturen menos de 85.000 euros al año puedan acogerse voluntariamente a la exención del IVA.",
+   "explicacion": "22 de abril de 2026 (XV legislatura). Votar a favor era pedir al Gobierno que aplicara una norma europea para crear un régimen voluntario de exención del IVA para esos autónomos. No cambiaba la ley por sí mismo.",
+   "explicame": "Un autónomo que facture menos de 85.000 euros al año podría elegir no cobrar IVA a sus clientes. Se pedía al Gobierno aplicar una directiva europea para ello. No cambiaba la ley por sí mismo. Quienes votaron a favor argumentaron que no es un privilegio, sino facilitar la actividad y reducir la burocracia de quienes menos facturan. Quienes pusieron reparos argumentaron que la medida debía ligarse a cuotas según los ingresos reales y a protección social.",
+   "fecha": "2026-04-22",
+   "enlace": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion174/20260422/Votacion015/VOT_20260422151947.pdf",
+   "invertir": false,
+   "votos": {
+    "PSOE": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "PP": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Vox": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Sumar": {
+     "voto": "a favor",
+     "dividido": true
+    },
+    "ERC": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Junts": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "EH Bildu": {
+     "voto": "abstención",
+     "dividido": false
+    },
+    "PNV": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Podemos": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "BNG": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Coalición Canaria": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Més": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "UPN": {
+     "voto": "a favor",
+     "dividido": false
+    }
+   }
+  },
+  {
+   "legislatura": "XV",
+   "sesion": 195,
+   "votacion": 1,
+   "tema": "Emergencias y empleo",
+   "titulo": "RDL 20/2026 incendios forestales",
+   "enunciado": "Mantener en vigor un decreto urgente que protege el empleo y los ingresos de quienes se vean afectados por los incendios forestales de 2026.",
+   "explicacion": "9 de septiembre de 2026 (XV legislatura). Votar a favor era convalidar, es decir, mantener en vigor, este real decreto-ley, una norma urgente ya aprobada por el Gobierno. Incluía varias medidas: una prestación por desempleo para quien deba suspender su contrato por la emergencia, ayudas a autónomos y exenciones de cotización a empresas.",
+   "explicame": "Si una evacuación te impidiera acceder a tu casa y por eso no pudieras ir a trabajar, podrías suspender tu contrato y cobrar hasta cuatro meses el 70 % de tu base, sin cotización mínima. Quienes votaron a favor argumentaron que había que proteger con urgencia los ingresos y el empleo de las personas afectadas. Quienes votaron en contra argumentaron que parte de esos casos ya estaban cubiertos por el Estatuto de los Trabajadores, que la medida caduca con la campaña de 2026 y que el plazo de un mes para pedirla es estricto.",
+   "fecha": "2026-09-09",
+   "enlace": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion195/20260909/Votacion001/VOT_20260909195428.pdf",
+   "invertir": false,
+   "votos": {
+    "PSOE": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "PP": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Vox": {
+     "voto": "en contra",
+     "dividido": true
+    },
+    "Sumar": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "ERC": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Junts": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "EH Bildu": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "PNV": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Podemos": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "BNG": {
+     "voto": "no estaba",
+     "dividido": false
+    },
+    "Coalición Canaria": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Més": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "UPN": {
+     "voto": "a favor",
+     "dividido": false
+    }
+   }
+  },
+  {
+   "legislatura": "XIV",
+   "sesion": 149,
+   "votacion": 20,
+   "tema": "Empleo y pensiones",
+   "titulo": "Reforma laboral (RDL 32/2021)",
+   "enunciado": "Mantener una reforma laboral que hace del contrato indefinido la regla general y limita los contratos temporales.",
+   "explicacion": "3 de febrero de 2022 (XIV legislatura). Votar a favor era mantener en vigor este real decreto-ley, una norma urgente ya aprobada. Entre otros cambios, suprimía el contrato por obra o servicio y modificaba reglas sobre convenios colectivos, subcontratas y expedientes de regulación temporal de empleo (ERTE).",
+   "explicame": "Si trabajas con un contrato «por obra o servicio», ese tipo de contrato desaparecería. Los contratos temporales solo podrían hacerse por causas concretas y durante plazos cortos, y el contrato indefinido pasaría a ser el habitual. Quienes votaron a favor argumentaron que la contratación indefinida debe ser la norma y la temporal, justificarse. Quienes votaron en contra argumentaron que, si la reforma anterior funcionaba, debía reformarse manteniendo sus principios, en vez de derogarse.",
+   "fecha": "2022-02-03",
+   "enlace": "https://www.congreso.es/webpublica/opendata/votaciones/Leg14/Sesion149/20220203/Votacion020/VOT_20230303100523.pdf",
+   "invertir": false,
+   "votos": {
+    "PSOE": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "PP": {
+     "voto": "en contra",
+     "dividido": true
+    },
+    "Vox": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "Sumar": {
+     "voto": "no estaba",
+     "dividido": false
+    },
+    "ERC": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "Junts": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "EH Bildu": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "PNV": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "Podemos": {
+     "voto": "no estaba",
+     "dividido": false
+    },
+    "BNG": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "Coalición Canaria": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Més": {
+     "voto": "no estaba",
+     "dividido": false
+    },
+    "UPN": {
+     "voto": "no estaba",
+     "dividido": false
+    }
+   }
+  },
+  {
+   "legislatura": "XIV",
+   "sesion": 262,
+   "votacion": 47,
+   "tema": "Justicia e instituciones",
+   "titulo": "Elección de vocales del CGPJ",
+   "enunciado": "Que los doce vocales judiciales del Consejo General del Poder Judicial sean elegidos directamente por los propios jueces y magistrados.",
+   "explicacion": "18 de mayo de 2023 (XIV legislatura). Votar a favor era empezar a tramitar esta propuesta de ley. También cambiaba requisitos de ciertas plazas judiciales, mayorías para nombramientos y reglas para jueces con cargos políticos, y eliminaba límites al Consejo en funciones.",
+   "explicame": "Los doce jueces y magistrados que forman parte del Consejo General del Poder Judicial, el órgano de gobierno de los jueces, serían elegidos por los propios jueces, y no podría ser vocal quien haya participado en política. Para la mayoría de la gente, el efecto no sería directo. Quienes votaron a favor argumentaron que así se fortalece la independencia judicial. Quienes votaron en contra argumentaron que antes hay que desbloquear el Consejo y cumplir la Constitución, y que la propuesta no está bien fundamentada.",
+   "fecha": "2023-05-18",
+   "enlace": "https://www.congreso.es/webpublica/opendata/votaciones/Leg14/Sesion262/20230518/Votacion047/VOT_20230518121158.pdf",
+   "invertir": false,
+   "votos": {
+    "PSOE": {
+     "voto": "en contra",
+     "dividido": true
+    },
+    "PP": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Vox": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Sumar": {
+     "voto": "no estaba",
+     "dividido": false
+    },
+    "ERC": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "Junts": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "EH Bildu": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "PNV": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "Podemos": {
+     "voto": "no estaba",
+     "dividido": false
+    },
+    "BNG": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "Coalición Canaria": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Més": {
+     "voto": "no estaba",
+     "dividido": false
+    },
+    "UPN": {
+     "voto": "no estaba",
+     "dividido": false
+    }
+   }
+  },
+  {
+   "legislatura": "XV",
+   "sesion": 179,
+   "votacion": 1,
+   "tema": "Vivienda",
+   "titulo": "Ley contra la ocupación ilegal (toma en consideración)",
+   "enunciado": "Castigar con cárcel la ocupación ilegal de inmuebles, desalojar a quien no acredite título tras 24 horas y no permitir que se empadronen.",
+   "explicacion": "19 de mayo de 2026 (XV legislatura). Votar a favor era empezar a tramitar esta propuesta de ley, que incluía varias medidas en la misma dirección: penas de prisión, desalojo tras 24 horas sin acreditar título, baja del padrón y devolución del IBI al propietario.",
+   "explicame": "Ocupación es entrar sin permiso en un inmueble ajeno que no es la vivienda de nadie, como un piso vacío. Si alguien entra en la casa donde vives, aunque sea tu segunda o tercera vivienda, es allanamiento de morada: otro delito, que la ley actual ya castiga. Esta ley cambiaría la multa por prisión para la ocupación y permitiría desalojar tras 24 horas sin título. Quienes votaron a favor argumentaron que la justicia es lenta y faltan herramientas. Quienes votaron en contra argumentaron que subir penas no evita las ocupaciones, que afectan a pocas viviendas.",
+   "fecha": "2026-05-19",
+   "enlace": "https://www.congreso.es/webpublica/opendata/votaciones/Leg15/Sesion179/20260519/Votacion001/VOT_20260519203459.pdf",
+   "invertir": false,
+   "votos": {
+    "PSOE": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "PP": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Vox": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Sumar": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "ERC": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "Junts": {
+     "voto": "abstención",
+     "dividido": false
+    },
+    "EH Bildu": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "PNV": {
+     "voto": "abstención",
+     "dividido": false
+    },
+    "Podemos": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "BNG": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "Coalición Canaria": {
+     "voto": "a favor",
+     "dividido": false
+    },
+    "Més": {
+     "voto": "en contra",
+     "dividido": false
+    },
+    "UPN": {
+     "voto": "a favor",
+     "dividido": false
+    }
+   }
+  }
+ ]
+}
