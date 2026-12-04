@@ -238,6 +238,12 @@
     document.getElementById('tituloDetalle').focus();
   }
 
+  // Inicio con el foco en su título, como el resto de pantallas
+  function mostrarInicio() {
+    mostrarPantalla('inicio');
+    document.getElementById('tituloInicio').focus();
+  }
+
   // Cómo se calcula: vuelve a la pantalla desde la que se entró
   let pantallaOrigenCalculo = 'inicio';
   function mostrarCalculo() {
@@ -248,7 +254,7 @@
   }
   function salirDeCalculo() {
     if (pantallaOrigenCalculo === 'resultado') mostrarRanking();
-    else mostrarPantalla('inicio');
+    else mostrarInicio();
   }
 
   function mostrarRanking() {
@@ -257,7 +263,7 @@
     document.getElementById('resumenResultado').textContent = '';
     const resumen = document.getElementById('resumenResultado');
     resumen.append(crearElemento('strong', '', 'Orientativo. '),
-      'Compara tus ' + respondidas + (respondidas === 1 ? ' respuesta' : ' respuestas') + ' (saltaste ' + saltadas + ') con lo que votó cada partido en esas ' +
+      (respondidas === 1 ? 'Compara tu 1 respuesta' : 'Compara tus ' + respondidas + ' respuestas') + ' (saltaste ' + saltadas + ') con lo que votó cada partido en esas ' +
       datos.preguntas.length + ' votaciones, no con todo su programa. ');
     const enlaceCalculo = crearElemento('button', 'enlace', 'Cómo se calcula');
     enlaceCalculo.addEventListener('click', mostrarCalculo);
@@ -447,19 +453,34 @@
     }
 
     // Pie anclado abajo (fuente y fecha, sin URL) y aviso justo encima
-    const textoPie = 'Fuente: datos abiertos del Congreso de los Diputados (congreso.es)' +
-      (datos.actualizado ? ', actualizados el ' + formatearFecha(datos.actualizado) + '.' : '.');
+    // Si con los textos completos no cabe entre las filas y el pie, se prueban versiones más cortas (el texto no baja de 36 px)
+    const sufijoFecha = datos.actualizado ? ', actualizados el ' + formatearFecha(datos.actualizado) + '.' : '.';
+    const textosPie = [
+      'Fuente: datos abiertos del Congreso de los Diputados (congreso.es)' + sufijoFecha,
+      'Fuente: Congreso de los Diputados' + sufijoFecha,
+      'Fuente: congreso.es' + sufijoFecha
+    ];
+    const textosAviso = [
+      'Orientativo: 22 votaciones no resumen lo que defiende un partido.',
+      'Orientativo: solo 22 votaciones.'
+    ];
+    const xTextoAviso = MARGEN_IMAGEN + 8 + 32 + 44 + 16;
+    const finContenido = y + (masEmpatados > 0 ? 8 + 54 : 0);
+    let lineasPie, lineasAviso, yPie, altoAviso, yAviso;
+    [[0, 0], [1, 0], [2, 1]].some(function (combinacion) {
+      contexto.font = '400 36px ' + colores.fuente;
+      lineasPie = partirEnLineas(contexto, textosPie[combinacion[0]], xDerecha - MARGEN_IMAGEN);
+      yPie = LIENZO_ALTO - MARGEN_IMAGEN - lineasPie.length * 54;
+      contexto.font = '600 40px ' + colores.fuente;
+      lineasAviso = partirEnLineas(contexto, textosAviso[combinacion[1]], xDerecha - 32 - xTextoAviso);
+      altoAviso = 64 + Math.max(44, lineasAviso.length * 52);
+      yAviso = yPie - 24 - altoAviso;
+      return yAviso >= finContenido + 16;
+    });
     contexto.font = '400 36px ' + colores.fuente;
-    const lineasPie = partirEnLineas(contexto, textoPie, xDerecha - MARGEN_IMAGEN);
-    const yPie = LIENZO_ALTO - MARGEN_IMAGEN - lineasPie.length * 54;
     contexto.fillStyle = colores.secundario;
     lineasPie.forEach(function (linea, posicion) { contexto.fillText(linea, MARGEN_IMAGEN, yPie + posicion * 54 + 7); });
-
     contexto.font = '600 40px ' + colores.fuente;
-    const xTextoAviso = MARGEN_IMAGEN + 8 + 32 + 44 + 16;
-    const lineasAviso = partirEnLineas(contexto, 'Orientativo: 22 votaciones no resumen lo que defiende un partido.', xDerecha - 32 - xTextoAviso);
-    const altoAviso = 64 + Math.max(44, lineasAviso.length * 52);
-    const yAviso = yPie - 24 - altoAviso;
     contexto.fillStyle = colores.avisoFondo;
     contexto.fillRect(MARGEN_IMAGEN, yAviso, xDerecha - MARGEN_IMAGEN, altoAviso);
     contexto.fillStyle = colores.accion;
@@ -546,7 +567,14 @@
     mostrarErrorCompartir(false);
     mostrarPantalla('compartir');
     document.getElementById('tituloCompartir').focus();
-    try { await dibujarImagen(); } catch (error) { mostrarErrorCompartir(true); }
+    // Los botones esperan a que la imagen esté pintada; si falla, siguen apagados y se ve el error
+    botonCompartirImagen.disabled = true;
+    botonDescargarImagen.disabled = true;
+    try {
+      await dibujarImagen();
+      botonCompartirImagen.disabled = false;
+      botonDescargarImagen.disabled = false;
+    } catch (error) { mostrarErrorCompartir(true); }
   }
 
   function cerrarAyuda() {
@@ -615,7 +643,7 @@
   botonEmpezar.addEventListener('click', empezar);
   botonAtras.addEventListener('click', function () {
     if (indice > 0) mostrarPregunta(indice - 1);
-    else mostrarPantalla('inicio');
+    else mostrarInicio();
   });
   botonesAyuda[0].addEventListener('click', function () {
     alternarAyuda(botonesAyuda[0], datos.preguntas[indice].explicacion);
@@ -634,7 +662,7 @@
   });
   function volverALasPreguntas() {
     if (datos.preguntas.length > 0) mostrarPregunta(datos.preguntas.length - 1);
-    else mostrarPantalla('inicio');
+    else mostrarInicio();
   }
   document.getElementById('botonVolverPreguntas').addEventListener('click', volverALasPreguntas);
   document.getElementById('botonVolverPreguntasFiable').addEventListener('click', volverALasPreguntas);
@@ -661,7 +689,7 @@
   document.getElementById('botonRepetir').addEventListener('click', function () {
     respuestas = normalizarRespuestas(null);
     guardarRespuestas();
-    mostrarPantalla('inicio');
+    mostrarInicio();
   });
   document.getElementById('botonReintentar').addEventListener('click', iniciar);
 
@@ -679,6 +707,8 @@
     }
     document.querySelectorAll('.fechaDatos').forEach(function (campo) {
       campo.textContent = datos.actualizado ? formatearFecha(datos.actualizado) : '';
+      // Sin fecha se omite la frase entera, nunca "Actualizados el ."
+      campo.closest('.fraseFecha').hidden = !datos.actualizado;
     });
     botonEmpezar.disabled = false;
     botonEmpezar.textContent = 'Empezar';
