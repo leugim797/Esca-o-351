@@ -124,7 +124,14 @@ h1, h2 { line-height: 1.25; }
 .calculo ul { padding-left: var(--e-5); margin-top: var(--e-1); }
 .calculo .aviso { margin-top: var(--e-4); }
 
+/* Compartir: la vista previa es el canvas de 1080×1350 reducido por CSS (lo que se ve es lo que se envía) */
+.vista { width: 336px; height: 420px; margin: var(--e-3) auto 0; }
+.vista canvas { display: block; width: 100%; height: 100%; border: 1px solid var(--borde); }
+.aviso-compartir { margin-top: var(--e-3); }
+.estado-compartir { margin-top: var(--e-2); min-height: var(--e-5); }
+
 @media (min-width: 700px) {
+  .vista { width: 432px; height: 540px; }
   .pantalla { padding: var(--e-5) var(--e-6) var(--e-6); min-height: 0; margin: var(--e-6) auto;
     border: 1px solid var(--borde); border-radius: var(--radio); }
   .enunciado { font-size: var(--t-titulo); } .abajo { position: static; margin: var(--e-5) 0 0; padding: 0; }

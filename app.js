@@ -108,29 +108,45 @@
     return elemento;
   }
 
+  // Texto de "preguntas comparadas" de un partido (compartido por el Resultado y la imagen)
+  function textoComparadas(resultado) {
+    if (resultado.comparadas === 0) return { texto: '⚠ Sin preguntas comparadas', pocas: true };
+    if (resultado.pocasComparables) {
+      return { texto: '⚠ Solo ' + resultado.comparadas + ' pregunta' + (resultado.comparadas === 1 ? '' : 's') +
+        ' comparada' + (resultado.comparadas === 1 ? '' : 's'), pocas: true };
+    }
+    return { texto: resultado.comparadas + ' preguntas comparadas', pocas: false };
+  }
+
+  // Puesto de cada resultado: los empatados (mismo %) lo comparten; sin % no hay puesto (null)
+  function calcularPuestos(resultados) {
+    let puesto = 0;
+    let porcentajeAnterior = null;
+    return resultados.map(function (resultado, posicion) {
+      if (resultado.porcentaje !== null && resultado.porcentaje !== porcentajeAnterior) puesto = posicion + 1;
+      porcentajeAnterior = resultado.porcentaje;
+      return resultado.porcentaje === null ? null : puesto;
+    });
+  }
+
   // Ranking: los empatados (mismo %) comparten puesto; los partidos sin % van al final sin puesto
   function pintarRanking() {
     const lista = document.getElementById('rankingPartidos');
     lista.textContent = '';
-    let puesto = 0;
-    let porcentajeAnterior = null;
-    Calculo.calcularResultados(datos.preguntas, respuestas).forEach(function (resultado, posicion) {
+    const resultados = Calculo.calcularResultados(datos.preguntas, respuestas);
+    const puestos = calcularPuestos(resultados);
+    resultados.forEach(function (resultado, posicion) {
+      const puesto = puestos[posicion];
       const fila = document.createElement('li');
       const nombre = crearElemento('span', 'nombre', resultado.partido);
       if (resultado.empatado) nombre.appendChild(crearElemento('span', 'etiqueta', '= empate'));
-      if (resultado.porcentaje !== null && resultado.porcentaje !== porcentajeAnterior) puesto = posicion + 1;
-      porcentajeAnterior = resultado.porcentaje;
       const barra = document.createElement('i');
       barra.style.setProperty('--p', (resultado.porcentaje || 0) + '%');
       barra.setAttribute('aria-hidden', 'true');
-      let detalle;
-      if (resultado.comparadas === 0) detalle = crearElemento('small', 'pocas', '⚠ Sin preguntas comparadas');
-      else if (resultado.pocasComparables) {
-        detalle = crearElemento('small', 'pocas', '⚠ Solo ' + resultado.comparadas + ' pregunta' +
-          (resultado.comparadas === 1 ? '' : 's') + ' comparada' + (resultado.comparadas === 1 ? '' : 's'));
-      } else detalle = crearElemento('small', '', resultado.comparadas + ' preguntas comparadas');
+      const comparadas = textoComparadas(resultado);
+      const detalle = crearElemento('small', comparadas.pocas ? 'pocas' : '', comparadas.texto);
       fila.append(
-        crearElemento('span', 'pos', resultado.porcentaje === null ? '–' : puesto + '.º'),
+        crearElemento('span', 'pos', puesto === null ? '–' : puesto + '.º'),
         nombre,
         crearElemento('span', 'pc', resultado.porcentaje === null ? '' : resultado.porcentaje + ' %'),
         barra, detalle);
@@ -265,6 +281,274 @@
     document.getElementById('tituloFiable').focus();
   }
 
+  // Compartir: imagen PNG 1080×1350 pintada en un canvas (medidas de DESIGN-compartir.md, en píxeles del canvas).
+  // Solo lleva el ranking: nunca respuestas, importancia ni URL.
+  const LIENZO_ANCHO = 1080;
+  const LIENZO_ALTO = 1350;
+  const MARGEN_IMAGEN = 76; // padding 72 + borde interior 4
+  const NOMBRE_ARCHIVO = 'escano-351-resultado.png';
+  const botonCompartirImagen = document.getElementById('botonCompartirImagen');
+  const botonDescargarImagen = document.getElementById('botonDescargarImagen');
+  const lienzoCompartir = document.getElementById('lienzoCompartir');
+  const estadoCompartir = document.getElementById('estadoCompartir');
+  const errorCompartir = document.getElementById('errorCompartir');
+
+  // Colores leídos de las variables de la hoja: la imagen no lleva ninguno propio
+  function leerColores() {
+    const estilo = getComputedStyle(document.documentElement);
+    const leer = function (nombre) { return estilo.getPropertyValue(nombre).trim(); };
+    return { fuente: leer('--fuente'), superficie: leer('--superficie'), borde: leer('--borde'),
+      bordeCampo: leer('--borde-campo'), texto: leer('--texto'), secundario: leer('--texto-secundario'),
+      accion: leer('--accion'), sobreAccion: leer('--sobre-accion'), avisoFondo: leer('--aviso-fondo'),
+      pista: leer('--neutro-100') };
+  }
+
+  function trazarRectanguloRedondeado(contexto, x, y, ancho, alto, radio) {
+    contexto.beginPath();
+    contexto.moveTo(x + radio, y);
+    contexto.arcTo(x + ancho, y, x + ancho, y + alto, radio);
+    contexto.arcTo(x + ancho, y + alto, x, y + alto, radio);
+    contexto.arcTo(x, y + alto, x, y, radio);
+    contexto.arcTo(x, y, x + ancho, y, radio);
+    contexto.closePath();
+  }
+
+  // Parte un texto en líneas por palabras para que quepa en anchoMaximo (con la fuente ya fijada)
+  function partirEnLineas(contexto, texto, anchoMaximo) {
+    const lineas = [];
+    let actual = '';
+    texto.split(' ').forEach(function (palabra) {
+      const prueba = actual ? actual + ' ' + palabra : palabra;
+      if (actual && contexto.measureText(prueba).width > anchoMaximo) { lineas.push(actual); actual = palabra; }
+      else actual = prueba;
+    });
+    lineas.push(actual);
+    return lineas;
+  }
+
+  // Una fila del top 5 desde la posición y; devuelve la altura que ocupa (136, más 56 por cada línea extra del nombre)
+  function pintarFilaImagen(contexto, colores, fila, puesto, y) {
+    const xNombre = MARGEN_IMAGEN + 96;
+    const xDerecha = LIENZO_ANCHO - MARGEN_IMAGEN;
+    contexto.textBaseline = 'top';
+    contexto.font = '700 48px ' + colores.fuente;
+    const textoPorcentaje = fila.porcentaje + ' %';
+    const anchoPorcentaje = contexto.measureText(textoPorcentaje).width;
+    contexto.font = '400 36px ' + colores.fuente;
+    const anchoPildora = fila.empatado ? contexto.measureText('= empate').width + 32 : 0;
+    const anchoNombre = xDerecha - xNombre - anchoPorcentaje - 24 - (fila.empatado ? anchoPildora + 16 : 0);
+
+    // Nombre: baja de 48 a 40; si aun así no cabe, se parte en dos líneas (nunca se recorta)
+    let tamano = 48;
+    contexto.font = '600 ' + tamano + 'px ' + colores.fuente;
+    while (tamano > 40 && contexto.measureText(fila.partido).width > anchoNombre) {
+      tamano -= 2;
+      contexto.font = '600 ' + tamano + 'px ' + colores.fuente;
+    }
+    const lineas = contexto.measureText(fila.partido).width > anchoNombre
+      ? partirEnLineas(contexto, fila.partido, anchoNombre) : [fila.partido];
+
+    contexto.fillStyle = colores.secundario;
+    contexto.font = '600 48px ' + colores.fuente;
+    contexto.fillText(puesto + '.º', MARGEN_IMAGEN, y + 4);
+    contexto.font = '600 ' + tamano + 'px ' + colores.fuente;
+    contexto.fillStyle = colores.texto;
+    lineas.forEach(function (linea, posicion) { contexto.fillText(linea, xNombre, y + 4 + posicion * 56); });
+    contexto.font = '700 48px ' + colores.fuente;
+    contexto.textAlign = 'right';
+    contexto.fillText(textoPorcentaje, xDerecha, y + 4);
+    contexto.textAlign = 'left';
+
+    // Etiqueta "= empate" en píldora, tras la última línea del nombre
+    if (fila.empatado) {
+      contexto.font = '600 ' + tamano + 'px ' + colores.fuente;
+      const xPildora = xNombre + contexto.measureText(lineas[lineas.length - 1]).width + 16;
+      const yPildora = y + (lineas.length - 1) * 56 + 6;
+      contexto.lineWidth = 1;
+      contexto.strokeStyle = colores.bordeCampo;
+      trazarRectanguloRedondeado(contexto, xPildora + 0.5, yPildora + 0.5, anchoPildora - 1, 43, 21.5);
+      contexto.stroke();
+      contexto.font = '400 36px ' + colores.fuente;
+      contexto.fillStyle = colores.texto;
+      contexto.textBaseline = 'middle';
+      contexto.fillText('= empate', xPildora + 16, yPildora + 22);
+      contexto.textBaseline = 'top';
+    }
+
+    // Barra de 20 px sobre fondo neutro y, debajo, las preguntas comparadas
+    const yBarra = y + lineas.length * 56 + 8;
+    const anchoBarra = xDerecha - xNombre;
+    contexto.fillStyle = colores.pista;
+    trazarRectanguloRedondeado(contexto, xNombre, yBarra, anchoBarra, 20, 10);
+    contexto.fill();
+    const anchoRelleno = anchoBarra * fila.porcentaje / 100;
+    if (anchoRelleno > 0) {
+      contexto.fillStyle = colores.accion;
+      trazarRectanguloRedondeado(contexto, xNombre, yBarra, anchoRelleno, 20, Math.min(10, anchoRelleno / 2));
+      contexto.fill();
+    }
+    const comparadas = textoComparadas(fila);
+    contexto.font = (comparadas.pocas ? '600' : '400') + ' 36px ' + colores.fuente;
+    contexto.fillStyle = comparadas.pocas ? colores.texto : colores.secundario;
+    contexto.fillText(comparadas.texto, xNombre, yBarra + 28);
+    return 136 + (lineas.length - 1) * 56;
+  }
+
+  // "Imagen del resultado: 1.º A y B, 68 %, 3.º C, 61 %…" con los tres primeros puestos
+  function describirImagen(resultados, puestos) {
+    const partes = [];
+    for (let posicion = 0; posicion < resultados.length && partes.length < 3; posicion++) {
+      if (puestos[posicion] === null) break;
+      const mismoPuesto = resultados.filter(function (_, otra) { return puestos[otra] === puestos[posicion]; });
+      if (posicion !== puestos.indexOf(puestos[posicion])) continue;
+      const nombres = mismoPuesto.map(function (resultado) { return resultado.partido; });
+      const lista = nombres.length > 1 ? nombres.slice(0, -1).join(', ') + ' y ' + nombres[nombres.length - 1] : nombres[0];
+      partes.push(puestos[posicion] + '.º ' + lista + ', ' + resultados[posicion].porcentaje + ' %');
+    }
+    return 'Imagen del resultado: ' + partes.join('; ');
+  }
+
+  async function dibujarImagen() {
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const colores = leerColores();
+    const contexto = lienzoCompartir.getContext('2d');
+    const xDerecha = LIENZO_ANCHO - MARGEN_IMAGEN;
+    contexto.clearRect(0, 0, LIENZO_ANCHO, LIENZO_ALTO);
+    contexto.fillStyle = colores.superficie;
+    contexto.fillRect(0, 0, LIENZO_ANCHO, LIENZO_ALTO);
+    contexto.strokeStyle = colores.borde;
+    contexto.lineWidth = 4;
+    contexto.strokeRect(2, 2, LIENZO_ANCHO - 4, LIENZO_ALTO - 4);
+    contexto.textBaseline = 'top';
+    contexto.textAlign = 'left';
+
+    // Título y subtítulo
+    contexto.fillStyle = colores.texto;
+    contexto.font = '700 72px ' + colores.fuente;
+    contexto.fillText('Escaño 351', MARGEN_IMAGEN, MARGEN_IMAGEN);
+    contexto.fillStyle = colores.secundario;
+    contexto.font = '400 40px ' + colores.fuente;
+    contexto.fillText('Con qué partidos coincido más', MARGEN_IMAGEN, MARGEN_IMAGEN + 79);
+
+    // Top 5 con los mismos puestos que el Resultado (solo partidos con %)
+    const resultados = Calculo.calcularResultados(datos.preguntas, respuestas);
+    const puestos = calcularPuestos(resultados);
+    const conPorcentaje = resultados.filter(function (resultado) { return resultado.porcentaje !== null; });
+    let y = MARGEN_IMAGEN + 79 + 52 + 48;
+    conPorcentaje.slice(0, 5).forEach(function (fila, posicion) { y += pintarFilaImagen(contexto, colores, fila, puestos[posicion], y); });
+    // Si el empate de la fila 5 sigue más abajo, se dice cuántos partidos más lo comparten
+    const ultima = conPorcentaje.length >= 5 ? conPorcentaje[4] : null;
+    const masEmpatados = ultima ? conPorcentaje.slice(5).filter(function (resultado) { return resultado.porcentaje === ultima.porcentaje; }).length : 0;
+    if (masEmpatados > 0) {
+      contexto.fillStyle = colores.secundario;
+      contexto.font = '400 36px ' + colores.fuente;
+      contexto.fillText('Hay ' + masEmpatados + (masEmpatados === 1 ? ' partido más con el mismo porcentaje.' : ' partidos más con el mismo porcentaje.'),
+        MARGEN_IMAGEN, y + 8);
+    }
+
+    // Pie anclado abajo (fuente y fecha, sin URL) y aviso justo encima
+    const textoPie = 'Fuente: datos abiertos del Congreso de los Diputados (congreso.es)' +
+      (datos.actualizado ? ', actualizados el ' + formatearFecha(datos.actualizado) + '.' : '.');
+    contexto.font = '400 36px ' + colores.fuente;
+    const lineasPie = partirEnLineas(contexto, textoPie, xDerecha - MARGEN_IMAGEN);
+    const yPie = LIENZO_ALTO - MARGEN_IMAGEN - lineasPie.length * 54;
+    contexto.fillStyle = colores.secundario;
+    lineasPie.forEach(function (linea, posicion) { contexto.fillText(linea, MARGEN_IMAGEN, yPie + posicion * 54 + 7); });
+
+    contexto.font = '600 40px ' + colores.fuente;
+    const xTextoAviso = MARGEN_IMAGEN + 8 + 32 + 44 + 16;
+    const lineasAviso = partirEnLineas(contexto, 'Orientativo: 22 votaciones no resumen lo que defiende un partido.', xDerecha - 32 - xTextoAviso);
+    const altoAviso = 64 + Math.max(44, lineasAviso.length * 52);
+    const yAviso = yPie - 24 - altoAviso;
+    contexto.fillStyle = colores.avisoFondo;
+    contexto.fillRect(MARGEN_IMAGEN, yAviso, xDerecha - MARGEN_IMAGEN, altoAviso);
+    contexto.fillStyle = colores.accion;
+    contexto.fillRect(MARGEN_IMAGEN, yAviso, 8, altoAviso);
+    contexto.beginPath();
+    contexto.arc(MARGEN_IMAGEN + 8 + 32 + 22, yAviso + 32 + 22, 22, 0, Math.PI * 2);
+    contexto.fill();
+    contexto.fillStyle = colores.sobreAccion;
+    contexto.font = '700 28px ' + colores.fuente;
+    contexto.textAlign = 'center';
+    contexto.textBaseline = 'middle';
+    contexto.fillText('i', MARGEN_IMAGEN + 8 + 32 + 22, yAviso + 32 + 23);
+    contexto.textAlign = 'left';
+    contexto.textBaseline = 'top';
+    contexto.fillStyle = colores.texto;
+    contexto.font = '600 40px ' + colores.fuente;
+    lineasAviso.forEach(function (linea, posicion) { contexto.fillText(linea, xTextoAviso, yAviso + 32 + posicion * 52 + 6); });
+
+    lienzoCompartir.setAttribute('aria-label', describirImagen(resultados, puestos));
+  }
+
+  function crearArchivoImagen() {
+    return new Promise(function (resolver, rechazar) {
+      lienzoCompartir.toBlob(function (blob) {
+        if (blob) resolver(new File([blob], NOMBRE_ARCHIVO, { type: 'image/png' }));
+        else rechazar(new Error('sin imagen'));
+      }, 'image/png');
+    });
+  }
+
+  // "Compartir" solo si el navegador puede compartir archivos; si no, "Descargar imagen" pasa a primario
+  function puedeCompartirArchivos() {
+    try {
+      return typeof navigator.canShare === 'function' && typeof navigator.share === 'function' &&
+        navigator.canShare({ files: [new File([''], NOMBRE_ARCHIVO, { type: 'image/png' })] });
+    } catch (error) { return false; }
+  }
+
+  function mostrarErrorCompartir(hay) {
+    errorCompartir.hidden = !hay;
+  }
+
+  // Ejecuta una acción con el botón en "Creando imagen…"; cancelar el diálogo de compartir (AbortError) no es un error
+  async function conBotonOcupado(boton, accion) {
+    const textoOriginal = boton.textContent;
+    estadoCompartir.textContent = '';
+    mostrarErrorCompartir(false);
+    botonCompartirImagen.disabled = true;
+    botonDescargarImagen.disabled = true;
+    boton.textContent = 'Creando imagen…';
+    try {
+      await accion();
+    } catch (error) {
+      if (!error || error.name !== 'AbortError') mostrarErrorCompartir(true);
+    }
+    boton.textContent = textoOriginal;
+    botonCompartirImagen.disabled = false;
+    botonDescargarImagen.disabled = false;
+  }
+
+  async function compartirImagen() {
+    const archivo = await crearArchivoImagen();
+    await navigator.share({ files: [archivo] });
+  }
+
+  async function descargarImagen() {
+    const archivo = await crearArchivoImagen();
+    const direccion = URL.createObjectURL(archivo);
+    const enlace = document.createElement('a');
+    enlace.href = direccion;
+    enlace.download = NOMBRE_ARCHIVO;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+    setTimeout(function () { URL.revokeObjectURL(direccion); }, 1000);
+    estadoCompartir.textContent = 'Imagen descargada.';
+  }
+
+  async function mostrarCompartir() {
+    const compartible = puedeCompartirArchivos();
+    botonCompartirImagen.hidden = !compartible;
+    botonDescargarImagen.className = 'boton ' + (compartible ? 'secundario-b' : 'primario');
+    estadoCompartir.textContent = '';
+    mostrarErrorCompartir(false);
+    mostrarPantalla('compartir');
+    document.getElementById('tituloCompartir').focus();
+    try { await dibujarImagen(); } catch (error) { mostrarErrorCompartir(true); }
+  }
+
   function cerrarAyuda() {
     botonesAyuda.forEach(function (boton) {
       boton.setAttribute('aria-expanded', 'false');
@@ -355,6 +639,10 @@
   document.getElementById('botonVolverPreguntas').addEventListener('click', volverALasPreguntas);
   document.getElementById('botonVolverPreguntasFiable').addEventListener('click', volverALasPreguntas);
   document.getElementById('botonVerDetalle').addEventListener('click', mostrarDetalle);
+  document.getElementById('botonCompartirResultado').addEventListener('click', mostrarCompartir);
+  document.getElementById('botonVolverDeCompartir').addEventListener('click', mostrarRanking);
+  botonCompartirImagen.addEventListener('click', function () { conBotonOcupado(botonCompartirImagen, compartirImagen); });
+  botonDescargarImagen.addEventListener('click', function () { conBotonOcupado(botonDescargarImagen, descargarImagen); });
   document.getElementById('botonVolverResultado').addEventListener('click', mostrarRanking);
   document.getElementById('enlaceCalculoInicio').addEventListener('click', mostrarCalculo);
   document.getElementById('botonAtrasCalculo').addEventListener('click', salirDeCalculo);

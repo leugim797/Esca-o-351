@@ -86,6 +86,7 @@
   <p class="secundario nota" id="notaSinVotaciones" hidden>No aparecen <span id="listaSinVotaciones"></span>: entraron en el Congreso sin votaciones con las que compararlos.</p>
   <div class="acciones">
     <button class="boton primario" id="botonVerDetalle">Ver detalle</button>
+    <button class="boton secundario-b" id="botonCompartirResultado">Compartir resultado</button>
     <button class="boton secundario-b" id="botonVolverPreguntas">Volver a las preguntas</button>
     <button class="boton secundario-b" id="botonRepetir">Repetir el test</button>
   </div>
@@ -125,6 +126,20 @@
   <h2>De dónde salen los datos</h2>
   <p>Datos abiertos de votaciones del Congreso de los Diputados (congreso.es), XIV y XV legislatura. Actualizados el <span class="fechaDatos">…</span>.</p>
   <div class="acciones"><button class="boton primario" id="botonVolverCalculo">Volver</button></div>
+</main>
+
+<!-- Compartir: vista previa (el propio canvas que se descarga) y botones; se pinta desde app.js -->
+<main class="pantalla" id="compartir" hidden>
+  <div class="cabecera"><button class="atras" id="botonVolverDeCompartir">‹ Resultado</button></div>
+  <h1 class="cabeza" id="tituloCompartir" tabindex="-1">Compartir resultado</h1>
+  <div class="vista"><canvas id="lienzoCompartir" width="1080" height="1350" role="img"></canvas></div>
+  <div class="aviso aviso-compartir"><b aria-hidden="true">i</b><p>La imagen se crea en tu dispositivo y solo lleva el ranking, no tus respuestas. Tú decides con quién la compartes.</p></div>
+  <div class="acciones">
+    <button class="boton primario" id="botonCompartirImagen" hidden>Compartir</button>
+    <button class="boton primario" id="botonDescargarImagen">Descargar imagen</button>
+  </div>
+  <p class="secundario estado-compartir" id="estadoCompartir" role="status"></p>
+  <div class="aviso aviso-compartir" id="errorCompartir" role="alert" hidden><b aria-hidden="true">!</b><p><strong>No se ha podido crear la imagen.</strong> Vuelve a intentarlo.</p></div>
 </main>
 
 <script src="calculo.js"></script>
