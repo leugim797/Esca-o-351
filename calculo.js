@@ -38,9 +38,9 @@
       preguntas.forEach(function (pregunta, indice) {
         const respuesta = respuestas[indice];
         const voto = pregunta.votos[partido];
-        // Saltadas y "no estaba" (o partido ausente) no cuentan para este partido.
+        // Saltadas, "no estaba" y "empate" (o partido ausente) no cuentan para este partido.
         if (!respuesta || respuesta.voto === 'saltar') return;
-        if (!voto || voto.voto === 'no estaba') return;
+        if (!voto || voto.voto === 'no estaba' || voto.voto === 'empate') return;
         const peso = PESO_IMPORTANCIA[respuesta.importancia];
         puntos += peso * coincidencia(respuesta.voto, voto.voto);
         pesos += peso;

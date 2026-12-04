@@ -109,6 +109,21 @@ h1, h2 { line-height: 1.25; }
   border-top: 1px solid var(--borde); }
 .votos .si { color: var(--principal-700); font-weight: 600; } .votos .no, .votos .nc { color: var(--texto-secundario); }
 
+/* Detalle: filtro por tema y contador; enlace-botón; pantalla Cómo se calcula */
+.filtro { margin-top: var(--e-3); }
+.filtro label { display: block; font-size: var(--t-pequeno); color: var(--texto-secundario); margin-bottom: var(--e-1); }
+.filtro select { width: 100%; height: var(--toque); padding: 0 var(--e-3); border: 1px solid var(--borde-campo);
+  border-radius: var(--radio); background: var(--superficie); color: var(--texto); font: inherit; font-size: var(--t-boton); }
+.filtro select:hover { background: var(--neutro-50); }
+.filtro.activo select { border: 2px solid var(--accion); font-weight: 600; }
+.cuenta { display: flex; align-items: center; justify-content: space-between; gap: var(--e-2); min-height: var(--toque); }
+.enlace { border: 0; background: none; padding: 0; color: var(--principal-700); font-weight: 600; text-decoration: underline; }
+.cuenta .enlace { min-height: var(--toque); }
+.calculo > p { margin-top: var(--e-2); }
+.calculo h2 { font-size: var(--t-boton); margin: var(--e-5) 0 var(--e-1); }
+.calculo ul { padding-left: var(--e-5); margin-top: var(--e-1); }
+.calculo .aviso { margin-top: var(--e-4); }
+
 @media (min-width: 700px) {
   .pantalla { padding: var(--e-5) var(--e-6) var(--e-6); min-height: 0; margin: var(--e-6) auto;
     border: 1px solid var(--borde); border-radius: var(--radio); }

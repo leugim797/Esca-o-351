@@ -180,14 +180,59 @@
     return tarjeta;
   }
 
-  function mostrarDetalle() {
+  // Pinta las tarjetas del tema elegido ('' = todos) y actualiza contador y botón "Quitar filtro"
+  function pintarDetalle(tema) {
     const contenedor = document.getElementById('listaDetalle');
     contenedor.textContent = '';
+    let mostradas = 0;
     datos.preguntas.forEach(function (pregunta, posicion) {
+      if (tema && pregunta.tema !== tema) return;
       contenedor.appendChild(tarjetaDetalle(pregunta, respuestas[posicion]));
+      mostradas += 1;
     });
+    const total = datos.preguntas.length;
+    document.getElementById('contadorDetalle').textContent = tema
+      ? 'Mostrando ' + mostradas + ' de ' + total + ' preguntas'
+      : 'Mostrando las ' + total + ' preguntas';
+    document.getElementById('botonQuitarFiltro').hidden = !tema;
+    document.getElementById('filtroTema').classList.toggle('activo', Boolean(tema));
+  }
+
+  // Opciones "Tema (n)" en orden alfabético, más "Todos los temas (total)"
+  function rellenarTemas() {
+    const selector = document.getElementById('selectTema');
+    const cuentas = {};
+    datos.preguntas.forEach(function (pregunta) { cuentas[pregunta.tema] = (cuentas[pregunta.tema] || 0) + 1; });
+    selector.textContent = '';
+    const todos = crearElemento('option', '', 'Todos los temas (' + datos.preguntas.length + ')');
+    todos.value = '';
+    selector.appendChild(todos);
+    Object.keys(cuentas).sort(function (a, b) { return a.localeCompare(b, 'es'); }).forEach(function (tema) {
+      const opcion = crearElemento('option', '', tema + ' (' + cuentas[tema] + ')');
+      opcion.value = tema;
+      selector.appendChild(opcion);
+    });
+    selector.value = '';
+  }
+
+  function mostrarDetalle() {
+    rellenarTemas();
+    pintarDetalle('');
     mostrarPantalla('detalle');
     document.getElementById('tituloDetalle').focus();
+  }
+
+  // Cómo se calcula: vuelve a la pantalla desde la que se entró
+  let pantallaOrigenCalculo = 'inicio';
+  function mostrarCalculo() {
+    const visible = Array.prototype.find.call(pantallas, function (pantalla) { return !pantalla.hidden; });
+    pantallaOrigenCalculo = visible && visible.id !== 'calculo' ? visible.id : 'inicio';
+    mostrarPantalla('calculo');
+    document.getElementById('tituloCalculo').focus();
+  }
+  function salirDeCalculo() {
+    if (pantallaOrigenCalculo === 'resultado') mostrarRanking();
+    else mostrarPantalla('inicio');
   }
 
   function mostrarRanking() {
@@ -197,7 +242,10 @@
     const resumen = document.getElementById('resumenResultado');
     resumen.append(crearElemento('strong', '', 'Orientativo. '),
       'Compara tus ' + respondidas + (respondidas === 1 ? ' respuesta' : ' respuestas') + ' (saltaste ' + saltadas + ') con lo que votó cada partido en esas ' +
-      datos.preguntas.length + ' votaciones, no con todo su programa.');
+      datos.preguntas.length + ' votaciones, no con todo su programa. ');
+    const enlaceCalculo = crearElemento('button', 'enlace', 'Cómo se calcula');
+    enlaceCalculo.addEventListener('click', mostrarCalculo);
+    resumen.appendChild(enlaceCalculo);
     pintarRanking();
     // Nota de partidos sin votaciones previas: solo si hay alguno
     const sinVotaciones = Array.isArray(datos.sin_votaciones_previas) ? datos.sin_votaciones_previas : [];
@@ -308,6 +356,19 @@
   document.getElementById('botonVolverPreguntasFiable').addEventListener('click', volverALasPreguntas);
   document.getElementById('botonVerDetalle').addEventListener('click', mostrarDetalle);
   document.getElementById('botonVolverResultado').addEventListener('click', mostrarRanking);
+  document.getElementById('enlaceCalculoInicio').addEventListener('click', mostrarCalculo);
+  document.getElementById('botonAtrasCalculo').addEventListener('click', salirDeCalculo);
+  document.getElementById('botonVolverCalculo').addEventListener('click', salirDeCalculo);
+  // El filtro se aplica al cambiar; "Quitar filtro" devuelve el foco al select
+  document.getElementById('selectTema').addEventListener('change', function (evento) {
+    pintarDetalle(evento.target.value);
+  });
+  document.getElementById('botonQuitarFiltro').addEventListener('click', function () {
+    const selector = document.getElementById('selectTema');
+    selector.value = '';
+    pintarDetalle('');
+    selector.focus();
+  });
   document.getElementById('botonVerIgualmente').addEventListener('click', mostrarRanking);
   document.getElementById('botonRepetir').addEventListener('click', function () {
     respuestas = normalizarRespuestas(null);
