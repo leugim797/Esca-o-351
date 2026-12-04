@@ -144,7 +144,7 @@
     document.getElementById('resumenResultado').textContent = '';
     const resumen = document.getElementById('resumenResultado');
     resumen.append(crearElemento('strong', '', 'Orientativo. '),
-      'Compara tus ' + respondidas + ' respuestas (saltaste ' + saltadas + ') con lo que votó cada partido en esas ' +
+      'Compara tus ' + respondidas + (respondidas === 1 ? ' respuesta' : ' respuestas') + ' (saltaste ' + saltadas + ') con lo que votó cada partido en esas ' +
       datos.preguntas.length + ' votaciones, no con todo su programa.');
     pintarRanking();
     mostrarPantalla('resultado');
@@ -267,6 +267,7 @@
       await cargarDatos();
     } catch (error) {
       mostrarPantalla('error');
+      document.getElementById('tituloError').focus();
       return;
     }
     document.querySelectorAll('.fechaDatos').forEach(function (campo) {
