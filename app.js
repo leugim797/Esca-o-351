@@ -138,6 +138,58 @@
     });
   }
 
+  // Detalle: lo que respondí, lo que votó cada partido y si coincidimos (misma regla que calculo.js)
+  const TEXTO_RESPUESTA = { 'a favor': '✓ A favor', 'en contra': '✗ En contra', 'abstención': '— Me abstendría' };
+  const TEXTO_VOTO = { 'a favor': 'A favor', 'en contra': 'En contra', 'abstención': 'Abstención', 'empate': 'Empate', 'no estaba': 'No estaba' };
+
+  function filaVotoPartido(partido, voto, respuesta) {
+    const fila = document.createElement('li');
+    const columnaVoto = crearElemento('span', voto.voto === 'no estaba' ? 'nc' : '', TEXTO_VOTO[voto.voto] || voto.voto);
+    // "dividido" se dice con texto, no solo con color
+    if (voto.dividido) columnaVoto.append(' ', crearElemento('span', 'secundario', '(dividido)'));
+    let clase, texto;
+    if (voto.voto === 'no estaba' || voto.voto === 'empate') { clase = 'nc'; texto = '— No cuenta'; }
+    else if (voto.voto === respuesta.voto) { clase = 'si'; texto = '✓ Coincide'; }
+    else if (voto.voto === 'abstención' || respuesta.voto === 'abstención') { clase = 'no'; texto = '½ En parte'; }
+    else { clase = 'no'; texto = '✗ No coincide'; }
+    fila.append(crearElemento('span', '', partido), columnaVoto, crearElemento('span', clase, texto));
+    return fila;
+  }
+
+  function tarjetaDetalle(pregunta, respuesta) {
+    const tarjeta = crearElemento('article', 'tarjeta');
+    tarjeta.append(
+      crearElemento('p', 'secundario', pregunta.tema + ' (' + pregunta.legislatura + '), ' + formatearFecha(pregunta.fecha)),
+      crearElemento('h2', '', pregunta.enunciado));
+    const tuRespuesta = crearElemento('p', '', 'Tú: ');
+    if (!respuesta || respuesta.voto === 'saltar') {
+      tuRespuesta.append(crearElemento('b', '', 'Saltaste esta pregunta'), '; no cuenta para el resultado.');
+      tarjeta.appendChild(tuRespuesta);
+      return tarjeta;
+    }
+    tuRespuesta.append(crearElemento('b', '', TEXTO_RESPUESTA[respuesta.voto]), ', te importa ' + respuesta.importancia);
+    const lista = crearElemento('ul', 'votos');
+    Object.keys(pregunta.votos).forEach(function (partido) {
+      lista.appendChild(filaVotoPartido(partido, pregunta.votos[partido], respuesta));
+    });
+    const enlace = crearElemento('a', '', 'Ver la votación en congreso.es');
+    enlace.href = pregunta.enlace;
+    enlace.target = '_blank';
+    enlace.rel = 'noopener noreferrer';
+    tarjeta.append(tuRespuesta, lista, enlace);
+    return tarjeta;
+  }
+
+  function mostrarDetalle() {
+    const contenedor = document.getElementById('listaDetalle');
+    contenedor.textContent = '';
+    datos.preguntas.forEach(function (pregunta, posicion) {
+      contenedor.appendChild(tarjetaDetalle(pregunta, respuestas[posicion]));
+    });
+    mostrarPantalla('detalle');
+    document.getElementById('tituloDetalle').focus();
+  }
+
   function mostrarRanking() {
     const respondidas = contarRespondidas();
     const saltadas = datos.preguntas.length - respondidas;
@@ -147,6 +199,10 @@
       'Compara tus ' + respondidas + (respondidas === 1 ? ' respuesta' : ' respuestas') + ' (saltaste ' + saltadas + ') con lo que votó cada partido en esas ' +
       datos.preguntas.length + ' votaciones, no con todo su programa.');
     pintarRanking();
+    // Nota de partidos sin votaciones previas: solo si hay alguno
+    const sinVotaciones = Array.isArray(datos.sin_votaciones_previas) ? datos.sin_votaciones_previas : [];
+    document.getElementById('listaSinVotaciones').textContent = sinVotaciones.join(', ');
+    document.getElementById('notaSinVotaciones').hidden = sinVotaciones.length === 0;
     mostrarPantalla('resultado');
     document.getElementById('tituloResultado').focus();
   }
@@ -250,6 +306,8 @@
   }
   document.getElementById('botonVolverPreguntas').addEventListener('click', volverALasPreguntas);
   document.getElementById('botonVolverPreguntasFiable').addEventListener('click', volverALasPreguntas);
+  document.getElementById('botonVerDetalle').addEventListener('click', mostrarDetalle);
+  document.getElementById('botonVolverResultado').addEventListener('click', mostrarRanking);
   document.getElementById('botonVerIgualmente').addEventListener('click', mostrarRanking);
   document.getElementById('botonRepetir').addEventListener('click', function () {
     respuestas = normalizarRespuestas(null);

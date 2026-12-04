@@ -1,4 +1,5 @@
 {
+ "sin_votaciones_previas": ["Partido Nuevo"],
  "ejemplo": {
   "descripcion": "Las 22 preguntas, todas respondidas: el voto cicla a favor / en contra / abstención y la importancia poco / normal / mucho.",
   "respuestas": [

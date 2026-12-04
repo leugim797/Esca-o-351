@@ -82,12 +82,21 @@
   <div class="aviso"><b aria-hidden="true">i</b><p id="resumenResultado"></p></div>
   <ol class="ranking num" id="rankingPartidos"></ol>
   <p class="secundario nota">Con el mismo porcentaje, los partidos empatados comparten puesto y se listan por orden alfabético.</p>
+  <p class="secundario nota" id="notaSinVotaciones" hidden>No aparecen <span id="listaSinVotaciones"></span>: entraron en el Congreso sin votaciones con las que compararlos.</p>
   <div class="acciones">
-    <button class="boton primario" id="botonVolverPreguntas">Volver a las preguntas</button>
+    <button class="boton primario" id="botonVerDetalle">Ver detalle</button>
+    <button class="boton secundario-b" id="botonVolverPreguntas">Volver a las preguntas</button>
     <button class="boton secundario-b" id="botonRepetir">Repetir el test</button>
   </div>
   <p class="secundario fuente">Fuente: datos abiertos de votaciones del Congreso de los Diputados (congreso.es).
     Datos actualizados el <span class="fechaDatos">…</span>.</p>
+</main>
+
+<!-- Detalle por pregunta (se rellena desde app.js) -->
+<main class="pantalla" id="detalle" hidden>
+  <div class="cabecera"><button class="atras" id="botonVolverResultado">‹ Resultado</button></div>
+  <h1 class="cabeza" id="tituloDetalle" tabindex="-1">Detalle por pregunta</h1>
+  <div id="listaDetalle"></div>
 </main>
 
 <script src="calculo.js"></script>

@@ -101,6 +101,14 @@ h1, h2 { line-height: 1.25; }
   font-size: var(--t-pequeno); font-weight: 400; white-space: nowrap; }
 .nota { margin-top: var(--e-4); }
 
+/* Detalle por pregunta: tarjeta y tabla de votos (el estado va siempre con símbolo y texto, no solo color) */
+.tarjeta { padding: var(--e-4) 0; border-bottom: 1px solid var(--borde); }
+.tarjeta h2 { font-size: var(--t-boton); margin: var(--e-1) 0 var(--e-2); }
+.votos { list-style: none; padding: 0; margin: var(--e-2) 0; }
+.votos li { display: grid; grid-template-columns: 1fr 1fr 104px; gap: var(--e-2); padding: var(--e-1) 0;
+  border-top: 1px solid var(--borde); }
+.votos .si { color: var(--principal-700); font-weight: 600; } .votos .no, .votos .nc { color: var(--texto-secundario); }
+
 @media (min-width: 700px) {
   .pantalla { padding: var(--e-5) var(--e-6) var(--e-6); min-height: 0; margin: var(--e-6) auto;
     border: 1px solid var(--borde); border-radius: var(--radio); }
